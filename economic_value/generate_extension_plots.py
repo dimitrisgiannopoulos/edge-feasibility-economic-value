@@ -50,24 +50,21 @@ def main() -> None:
     overlap = pd.read_csv(summary / "controlled_overlap_mechanism_summary.csv")
     order = ["aligned", "intermediate", "disjoint"]
     data = overlap.groupby("overlap").mean(numeric_only=True).loc[order]
-    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.65))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.65))
     axes[0].plot(order, data.catalog_profit, marker="o", linestyle="--",
                  color=COLORS["catalog"], label="Catalog")
     axes[0].plot(order, data.informed_profit, marker="s",
                  color=COLORS["informed"], label="Current feasibility")
-    axes[1].plot(order, data.catalog_predicted_service - data.catalog_actual_service,
-                 marker="o", color=COLORS["accent"])
-    axes[2].plot(order, data.catalog_multi_operator_volume, marker="o", linestyle="--",
+    axes[1].plot(order, data.catalog_multi_operator_volume, marker="o", linestyle="--",
                  color=COLORS["catalog"], label="Catalog")
-    axes[2].plot(order, data.informed_multi_operator_volume, marker="s",
+    axes[1].plot(order, data.informed_multi_operator_volume, marker="s",
                  color=COLORS["informed"], label="Current feasibility")
     axes[0].set(ylabel="Realized profit", xlabel="Cross-operator support")
-    axes[1].set(ylabel="Catalog service error", xlabel="Cross-operator support")
-    axes[2].set(ylabel="Multi-MNO service", xlabel="Cross-operator support")
+    axes[1].set(ylabel="Multi-MNO served demand", xlabel="Cross-operator support")
     for axis in axes:
         axis.tick_params(axis="x", rotation=20)
     axes[0].legend(frameon=False, fontsize=6.8)
-    axes[2].legend(frameon=False, fontsize=6.8)
+    axes[1].legend(frameon=False, fontsize=6.8)
     fig.tight_layout()
     _save(fig, args.output / "overlap_mechanism.png")
 
@@ -78,13 +75,13 @@ def main() -> None:
     image = ax.imshow(matrix.to_numpy(), cmap="YlGn", aspect="auto")
     ax.set_xticks(range(len(matrix.columns)), [f"{100*x:g}%" for x in matrix.columns])
     ax.set_yticks(range(len(matrix.index)), [f"{100*x:g}%" for x in matrix.index])
-    ax.set(xlabel="Detection delay (% of horizon)", ylabel="Refunded fixed commitment",
-           title="Value of knowing before commitment")
+    ax.set(xlabel="Time until sites can be changed (% of horizon)", ylabel="Refund on removed sites",
+           title="Informed minus corrected catalog profit")
     for row in range(len(matrix.index)):
         for col in range(len(matrix.columns)):
             ax.text(col, row, f"{matrix.iloc[row, col]:.1f}", ha="center", va="center",
                     color="white" if matrix.iloc[row, col] > matrix.to_numpy().max() * .55 else "black")
-    fig.colorbar(image, ax=ax, label="Revenue-normalized profit points")
+    fig.colorbar(image, ax=ax, label="Profit gap (points)")
     fig.tight_layout()
     _save(fig, args.output / "correction_accounting.png")
 
